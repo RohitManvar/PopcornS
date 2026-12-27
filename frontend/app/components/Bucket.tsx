@@ -50,12 +50,12 @@ export default function Bucket({ films, onAdd }: { films: FilmCard[]; onAdd: () 
         })}
       </ul>
       <div className="bucket-front relative z-10 -mt-[7%] grid h-32 place-items-center sm:h-40">
-        <div className="rounded-2xl bg-ink px-6 py-2.5 text-center">
+        <div className="rounded-2xl bg-ink px-6 pb-1.5 pt-2.5 text-center">
           <p aria-live="polite" className="font-display text-lg font-extrabold leading-tight">
             {films.length ? `${films.length} of ${MAX_PICKS} picked` : "Your bucket is empty"}
           </p>
           {films.length > 0 ? (
-            <button type="button" onClick={clearBucket} className="min-h-6 text-sm font-medium underline">
+            <button type="button" onClick={clearBucket} className="min-h-10 text-sm font-medium underline">
               Empty the bucket
             </button>
           ) : (

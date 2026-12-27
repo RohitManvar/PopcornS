@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: "PopcornS", type: "website", images: ["/og.png"] },
 };
 
-export const viewport: Viewport = { themeColor: "#16121a" };
+export const viewport: Viewport = { themeColor: "#16121a", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

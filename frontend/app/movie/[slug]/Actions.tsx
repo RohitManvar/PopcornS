@@ -91,7 +91,7 @@ export default function Actions({ film, trailer }: { film: FilmCard; trailer: st
         aria-label={`${film.title} trailer`}
         onClose={() => setPlaying(false)}
         onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
-        className="m-auto w-[min(64rem,calc(100vw-2rem))] bg-transparent text-cream"
+        className="m-auto max-h-none w-[min(64rem,calc(100vw-2rem),calc((100dvh-6rem)*16/9))] bg-transparent text-cream"
       >
         <button type="button" onClick={() => dialog.current?.close()} className="btn mb-3 ml-auto flex">
           <X size={18} aria-hidden /> Close

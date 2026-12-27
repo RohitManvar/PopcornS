@@ -29,7 +29,7 @@ export default function ForYou({ starters }: { starters: Film[] }) {
 
   return (
     <>
-      <section className="shell grid items-center gap-x-16 gap-y-10 pb-12 pt-8 lg:grid-cols-[1.1fr_1fr] lg:pb-16 lg:pt-14">
+      <section className="shell grid items-center gap-x-8 gap-y-10 pb-12 pt-8 md:grid-cols-[1.1fr_1fr] lg:gap-x-16 lg:pb-16 lg:pt-14">
         <div>
           <h1 className="text-[clamp(2.25rem,5vw,4.25rem)] font-extrabold leading-[0.98] tracking-[-0.035em]">
             <span className="block">Fill the bucket.</span> <span className="block">Get your next film.</span>

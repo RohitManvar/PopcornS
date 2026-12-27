@@ -23,7 +23,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <div role="status" className="pointer-events-none fixed inset-x-4 bottom-6 z-50 flex justify-center">
+      <div role="status" className="pointer-events-none fixed inset-x-4 bottom-[calc(var(--tab-bar)+1rem)] z-50 flex justify-center">
         {toast && (
           <p
             key={toast.id}
