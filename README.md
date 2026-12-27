@@ -61,6 +61,8 @@ python generate_data.py
 
 On Vercel, set the root directory to `frontend/` and add `TMDB_KEY` as an environment variable.
 
+No posters? Open `/api/health` on the site: it says whether the key is missing, rejected or working. Vercel applies a new key only after a redeploy.
+
 ## Layout
 
 ```

@@ -3,17 +3,42 @@ import type { Film, FilmCard } from "./types";
 
 const DAY = 60 * 60 * 24;
 
+/** Reads the key, forgiving the spaces and quotes that creep in when pasting. */
+const apiKey = () => (process.env.TMDB_KEY ?? "").trim().replace(/^["']|["']$/g, "");
+
+/** TMDB issues a short API key (sent in the URL) and a long read token (sent as a header). */
+function request(path: string, key: string, init: RequestInit) {
+  const isToken = key.startsWith("eyJ");
+  return fetch(`https://api.themoviedb.org/3${path}${isToken ? "" : `?api_key=${encodeURIComponent(key)}`}`, {
+    ...init,
+    headers: isToken ? { Authorization: `Bearer ${key}` } : undefined,
+    signal: AbortSignal.timeout(4000),
+  });
+}
+
 async function tmdb<T>(path: string): Promise<T | null> {
-  const key = process.env.TMDB_KEY;
+  const key = apiKey();
   if (!key) return null;
   try {
-    const res = await fetch(`https://api.themoviedb.org/3${path}?api_key=${key}`, {
-      next: { revalidate: 7 * DAY },
-      signal: AbortSignal.timeout(4000),
-    });
-    return res.ok ? await res.json() : null;
+    const res = await request(path, key, { next: { revalidate: 7 * DAY } });
+    if (res.ok) return await res.json();
+    console.error(`TMDB answered ${res.status} for ${path}`);
+  } catch (error) {
+    console.error(`TMDB request failed for ${path}: ${(error as Error).name}`);
+  }
+  return null; // artwork is optional: the page still works without it
+}
+
+/** Says why artwork is missing, without revealing the key. */
+export async function checkTmdb(): Promise<string> {
+  const key = apiKey();
+  if (!key) return "TMDB_KEY is not set for this deployment";
+  try {
+    const res = await request("/configuration", key, { cache: "no-store" });
+    if (res.ok) return "ok";
+    return res.status === 401 ? "TMDB rejected the key" : `TMDB answered ${res.status}`;
   } catch {
-    return null; // artwork is optional: the page still works without it
+    return "TMDB could not be reached";
   }
 }
 
