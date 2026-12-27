@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/movie/[slug]">): 
   const film = findFilm((await params).slug);
   const { backdrop, poster } = await getArtwork(film.id);
   const title = film.year ? `${film.title} (${film.year})` : film.title;
-  const image = backdrop ? backdropUrl(backdrop) : poster ? posterUrl(poster, 500) : "/logo.png";
+  const image = backdrop ? backdropUrl(backdrop) : poster ? posterUrl(poster, 500) : "/og.png";
   return {
     title,
     description: film.overview,

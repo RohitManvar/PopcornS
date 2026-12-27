@@ -44,8 +44,8 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 bg-ink">
       <div className="shell flex h-16 items-center gap-2 sm:gap-6">
-        <Link href="/" className="flex items-center gap-1 font-display text-xl font-extrabold tracking-tight">
-          <Image src="/logo.png" alt="" width={48} height={42} className="-ml-2" unoptimized preload />
+        <Link href="/" className="flex items-center gap-2 font-display text-xl font-extrabold tracking-tight">
+          <Image src="/logo.svg" alt="" width={36} height={36} unoptimized preload />
           <span className="max-[26rem]:sr-only">PopcornS</span>
         </Link>
         <nav aria-label="Main" className="ml-auto flex sm:ml-0">

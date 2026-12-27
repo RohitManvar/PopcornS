@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(host ? `https://${host}` : "http://localhost:3000"),
   title: { default: "PopcornS: find your next favourite film", template: "%s | PopcornS" },
   description,
-  openGraph: { siteName: "PopcornS", type: "website", images: ["/logo.png"] },
+  openGraph: { siteName: "PopcornS", type: "website", images: ["/og.png"] },
 };
 
 export const viewport: Viewport = { themeColor: "#16121a" };
