@@ -56,7 +56,7 @@ export default async function MoviePage({ params }: PageProps<"/movie/[slug]">) 
             <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-ink to-transparent" />
           </div>
         )}
-        <div className="shell grid gap-8 pt-8 sm:pt-14 md:grid-cols-[minmax(13rem,19rem)_1fr] md:gap-12">
+        <div className="shell grid gap-8 pt-8 min-[34rem]:grid-cols-[11rem_1fr] sm:pt-14 md:grid-cols-[minmax(13rem,19rem)_1fr] md:gap-12">
           <div className="relative aspect-[2/3] w-44 self-start overflow-hidden rounded-2xl shadow-2xl shadow-black/60 md:w-full">
             <Poster film={card} width={500} eager />
           </div>

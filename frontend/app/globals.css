@@ -16,7 +16,16 @@
 
 :root {
   color-scheme: dark;
-  --gutter: clamp(1rem, 4vw, 2.5rem);
+  /* The insets keep content clear of a notch when a phone is held sideways. */
+  --gutter: max(clamp(1rem, 4vw, 2.5rem), env(safe-area-inset-left), env(safe-area-inset-right));
+  /* Height of the phone tab bar; nothing from the sm breakpoint up. */
+  --tab-bar: calc(3.5rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --tab-bar: 0px;
+  }
 }
 
 html {
@@ -28,6 +37,7 @@ body {
   color: var(--color-cream);
   background: var(--color-ink);
   min-height: 100dvh;
+  padding-bottom: var(--tab-bar);
 }
 
 ::selection {
@@ -58,7 +68,7 @@ body {
 @layer components {
   .shell {
     width: 100%;
-    max-width: 82rem;
+    max-width: clamp(82rem, 72vw, 112rem);
     margin-inline: auto;
     padding-inline: var(--gutter);
   }
@@ -117,6 +127,12 @@ body {
     .film-grid {
       grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
       gap: 2.25rem 1.25rem;
+    }
+  }
+
+  @media (min-width: 140rem) {
+    .film-grid {
+      grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
     }
   }
 

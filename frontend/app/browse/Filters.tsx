@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useEffect, useRef, useTransition } from "react";
 import type { BrowseFilters } from "../lib/films";
 
 interface Props {
@@ -17,6 +17,14 @@ interface Props {
 export default function Filters({ filters, genres, decades, languages, sorts }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const genreRow = useRef<HTMLDivElement>(null);
+
+  // On phones the genres scroll sideways: bring the chosen one into view.
+  useEffect(() => {
+    const row = genreRow.current;
+    const chosen = row?.querySelector<HTMLElement>("[aria-pressed=true]");
+    if (row && chosen) row.scrollLeft = chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2;
+  }, [filters.genre]);
 
   function set(patch: Partial<Record<keyof BrowseFilters, string>>) {
     const query = new URLSearchParams();
@@ -31,9 +39,10 @@ export default function Filters({ filters, genres, decades, languages, sorts }: 
   return (
     <div className={`mt-7 transition-opacity ${pending ? "opacity-60" : ""}`} aria-busy={pending}>
       <div
+        ref={genreRow}
         role="group"
         aria-label="Genre"
-        className="bleed-row flex gap-2 overflow-x-auto py-1 sm:flex-wrap"
+        className="bleed-row relative flex gap-2 overflow-x-auto py-1 sm:flex-wrap"
       >
         {["", ...genres].map((g) => {
           const selected = (filters.genre ?? "") === g;
@@ -52,7 +61,7 @@ export default function Filters({ filters, genres, decades, languages, sorts }: 
           );
         })}
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:flex">
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         <Select label="Decade" value={filters.decade} onChange={(decade) => set({ decade })}>
           <option value="">Any decade</option>
           {decades.map((d) => <option key={d} value={d}>{d}s</option>)}
