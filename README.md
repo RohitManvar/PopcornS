@@ -44,11 +44,10 @@ The series figure is 86.6% when titles are ignored. These are stand-ins for qual
 git clone https://github.com/RohitManvar/PopcornS.git
 cd PopcornS/frontend
 npm install
-cp .env.example .env.local   # add your TMDB key
 npm run dev
 ```
 
-`TMDB_KEY` is a free [TMDB API key](https://www.themoviedb.org/settings/api). Without it the site works, but has no posters, backdrops or trailers.
+No API key is needed: poster, backdrop and trailer links are saved in `frontend/data/artwork.json`.
 
 To rebuild the recommendation data:
 
@@ -57,20 +56,25 @@ pip install pandas scikit-learn
 python generate_data.py
 ```
 
+To refresh the artwork links (worth doing every few months), with a free [TMDB key](https://www.themoviedb.org/settings/api):
+
+```bash
+TMDB_KEY=your-key python fetch_artwork.py
+```
+
 ## Deploy
 
-On Vercel, set the root directory to `frontend/` and add `TMDB_KEY` as an environment variable.
-
-No posters? Open `/api/health` on the site: it says whether the key is missing, rejected or working. Vercel applies a new key only after a redeploy.
+On Vercel, set the root directory to `frontend/`. No environment variables are needed.
 
 ## Layout
 
 ```
 generate_data.py    builds frontend/data from the CSVs
+fetch_artwork.py    saves poster, backdrop and trailer links
 data/               TMDB 5000 dataset
 frontend/           the site (Next.js, TypeScript, Tailwind)
   app/lib/films.ts  search, filters and recommendations
-  app/lib/tmdb.ts   posters, backdrops and trailers
+  app/lib/artwork.ts  posters, backdrops and trailers
 ```
 
 `app.py`, `chk.py`, `backend/` and the notebook are earlier versions. The site doesn't use them.

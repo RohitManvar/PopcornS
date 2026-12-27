@@ -50,7 +50,7 @@ function createList<T extends FilmCard>(key: string) {
   }
 
   const use = () => useSyncExternalStore(subscribe, read, () => EMPTY);
-  return { use, set };
+  return { use, set, read };
 }
 
 const card = ({ id, title, year, rating, genres, poster }: FilmCard): FilmCard => ({
@@ -78,6 +78,26 @@ const recent = createList<FilmCard>("popcorns-recent");
 export const useRecent = recent.use;
 export const addRecent = (film: FilmCard) =>
   recent.set((l) => [card(film), ...l.filter((f) => f.id !== film.id)].slice(0, 12));
+
+/** Fills in posters for films that were stored while artwork was unavailable. */
+export async function repairPosters() {
+  const lists = [saved, bucket, recent];
+  const ids = new Set(lists.flatMap((l) => l.read().filter((f) => !f.poster).map((f) => f.id)));
+  if (!ids.size) return;
+  try {
+    const res = await fetch("/api/resolve", { method: "POST", body: JSON.stringify({ ids: [...ids] }) });
+    if (!res.ok) return;
+    const { films } = (await res.json()) as { films: FilmCard[] };
+    const posters = new Map(films.flatMap((f) => (f.poster ? [[f.id, f.poster]] : [])));
+    if (!posters.size) return;
+    const fill = <T extends FilmCard>(l: T[]) => l.map((f) => ({ ...f, poster: f.poster ?? posters.get(f.id) ?? null }));
+    saved.set(fill);
+    bucket.set(fill);
+    recent.set(fill);
+  } catch {
+    // They keep their title cards.
+  }
+}
 
 /** Carries over watchlists saved by the first version of the site, which stored titles. */
 export async function migrateOldWatchlist() {

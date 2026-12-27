@@ -1,13 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getFilmByTitle } from "../../lib/films";
-import { toCards } from "../../lib/tmdb";
+import { toCard } from "../../lib/artwork";
+import { getFilm, getFilmByTitle } from "../../lib/films";
 
-/** Turns a list of titles (how watchlists used to be stored) into films. */
+const list = (value: unknown): unknown[] => (Array.isArray(value) ? value.slice(0, 200) : []);
+
+/** Looks films up by id, or by title (how watchlists used to be stored). */
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
-  if (!Array.isArray(body?.titles)) {
-    return NextResponse.json({ error: "Expected { titles: string[] }" }, { status: 400 });
-  }
-  const films = body.titles.slice(0, 200).flatMap((t: unknown) => getFilmByTitle(String(t)) ?? []);
-  return NextResponse.json({ films: await toCards(films) });
+  const films = [
+    ...list(body?.ids).map((id) => getFilm(Number(id))),
+    ...list(body?.titles).map((title) => getFilmByTitle(String(title))),
+  ].flatMap((film) => film ?? []);
+  return NextResponse.json({ films: films.map(toCard) });
 }
