@@ -4,7 +4,7 @@ import type { Film, FilmCard } from "./types";
 const DAY = 60 * 60 * 24;
 
 /** Reads the key, forgiving the spaces and quotes that creep in when pasting. */
-const apiKey = () => (process.env.TMDB_KEY ?? "").trim().replace(/^["']|["']$/g, "");
+const apiKey = () => (process.env.TMDB_KEY || process.env.TMDB_API_KEY || "").trim().replace(/^["']|["']$/g, "");
 
 /** TMDB issues a short API key (sent in the URL) and a long read token (sent as a header). */
 function request(path: string, key: string, init: RequestInit) {
@@ -32,7 +32,15 @@ async function tmdb<T>(path: string): Promise<T | null> {
 /** Says why artwork is missing, without revealing the key. */
 export async function checkTmdb(): Promise<string> {
   const key = apiKey();
-  if (!key) return "TMDB_KEY is not set for this deployment";
+  if (!key) {
+    // Names only, never values: enough to spot a typo or a blank entry.
+    const similar = Object.keys(process.env).filter((name) => /tmdb/i.test(name));
+    const where = process.env.VERCEL_ENV ?? "local";
+    if (!similar.length) return `No TMDB variable exists in the ${where} environment`;
+    return `No usable key in the ${where} environment. Found: ${similar
+      .map((name) => `${name}${process.env[name]?.trim() ? "" : " (blank)"}`)
+      .join(", ")}`;
+  }
   try {
     const res = await request("/configuration", key, { cache: "no-store" });
     if (res.ok) return "ok";
