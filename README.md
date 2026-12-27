@@ -33,7 +33,7 @@ Built with **Next.js + TypeScript** and a content-based ML model trained on 4800
 | Frontend | Next.js 16, TypeScript, Tailwind CSS |
 | Data Fetching | TanStack React Query, Axios |
 | Backend | FastAPI, Uvicorn |
-| ML | Scikit-learn (CountVectorizer + Cosine Similarity) |
+| ML | Scikit-learn (TfidfVectorizer + Cosine Similarity) |
 | Data | TMDB Dataset (4800+ movies) |
 | Posters | OMDb API |
 | Trailers | TMDB API |
