@@ -1,3 +1,4 @@
+import os
 from tenacity import retry, wait_fixed, stop_after_attempt
 import pickle as p
 import streamlit as st
@@ -8,7 +9,7 @@ st.header("Movie Recommender System")
 # Function to fetch movie poster from TMDb
 @retry(wait=wait_fixed(2), stop=stop_after_attempt(3))
 def fetch_poster(movie_id):
-    url = f"https://api.themoviedb.org/3/movie/{movie_id}?api_key=71b4aad1ba4567b150fcc24992459c45"
+    url = f"https://api.themoviedb.org/3/movie/{movie_id}?api_key={os.getenv('TMDB_KEY', '')}"
     try:
         response = r.get(url)
         response.raise_for_status()  # Raises HTTP errors

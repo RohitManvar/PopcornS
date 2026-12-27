@@ -24,8 +24,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-OMDB_KEY  = "e80b3c2d"
-TMDB_KEY  = "71b4aad1ba4567b150fcc24992459c45"
+OMDB_KEY = os.getenv("OMDB_KEY", "")
+TMDB_KEY = os.getenv("TMDB_KEY", "")
 BASE_DIR  = os.getenv("BASE_DIR", os.path.dirname(os.path.dirname(__file__)))
 
 

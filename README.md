@@ -1,157 +1,76 @@
-# 🍿 PopcornS — Intelligent Movie Discovery
+# PopcornS
 
-Find your next favourite movie. PopcornS recommends films based on what you love — with trailers, ratings, posters, and a personal watchlist, all in one place.
+Pick up to five films you love and get matches that say why they fit.
 
-Built with **Next.js + TypeScript** and a content-based ML model trained on 4800+ movies. Posters come from the **OMDb API**, trailers from **TMDB**.
+**Live:** https://movie-recommender-system-chi-plum.vercel.app
 
----
+## What it does
 
-## Features
+- **For you:** fill a bucket with favourites and get matches based on all of them, each with a reason ("Also directed by Christopher Nolan").
+- **Browse:** filter 4,800 films by genre, decade, language, rating, director or actor. Filters live in the URL, so any view can be shared.
+- **Film pages:** trailer, cast, similar films and link previews.
+- **My list:** save films, mark them as watched, download the list. It stays in the browser; there are no accounts.
+- **Search:** press `/` anywhere.
 
-- 🎯 **Smart Recommendations** — Content-based filtering using cosine similarity on 4800+ movies
-- 🔥 **Trending Now** — Home page shows top popular movies before any search
-- 🎲 **Surprise Me** — Random movie picker button for when you can't decide
-- 🎬 **Trailer Button** — Watch YouTube trailers directly in-app via TMDB API
-- 🖼️ **Movie Posters** — Fetched dynamically from OMDb API
-- 🗂️ **Genre Quick-Filter** — Click any genre badge to instantly filter by it
-- 🔍 **Search with Dropdown** — Autocomplete search with keyboard support (`/` to focus, `Esc` to close)
-- 🎛️ **Filters** — Filter by genre, language, year range, and minimum rating
-- ⚙️ **Options** — Control number of recommendations (5–20) and sort order (similarity / rating / popularity / year)
-- 🍿 **Watchlist** — Save movies locally, export as `.txt`, shown in sidebar
-- 🕒 **Recently Viewed** — Automatically tracks the last 10 movies you opened
-- 🔗 **Share** — Copy a link to any movie with one click
-- 🔔 **Toast Notifications** — Feedback for every watchlist/share action
-- 💀 **Skeleton Loading** — Smooth placeholder cards while content loads
-- 📱 **Fully Responsive** — Works on mobile, tablet, and desktop
+## How recommendations work
 
----
+`generate_data.py` compares every pair of films on six separate signals and adds them up:
 
-## Tech Stack
-
-| Layer | Technology |
+| Signal | Weight |
 |---|---|
-| Frontend | Next.js 16, TypeScript, Tailwind CSS |
-| Data Fetching | TanStack React Query, Axios |
-| Backend | FastAPI, Uvicorn |
-| ML | Scikit-learn (TfidfVectorizer + Cosine Similarity) |
-| Data | TMDB Dataset (4800+ movies) |
-| Posters | OMDb API |
-| Trailers | TMDB API |
-| Persistence | localStorage (watchlist, recently viewed) |
+| Story keywords | 0.30 |
+| Plot text | 0.24 |
+| Genres | 0.24 |
+| Title | 0.08 |
+| Director | 0.07 |
+| Cast (top 5) | 0.07 |
 
----
+Well-rated, widely seen films get a small boost, and films with fewer than 50 votes are never recommended. With several favourites, a film's scores against each one are added together. Results are computed ahead of time, so the site needs no Python server.
 
-## Project Structure
+Compared with the original model (one bag of words, plain cosine similarity), looking at each film's top 10:
 
-```
-Movie-Recommender-System/
-├── backend/
-│   ├── main.py               # FastAPI app (all endpoints)
-│   ├── download_artifacts.py # Downloads ML models from Google Drive
-│   ├── requirements.txt
-│   ├── Procfile              # Railway start command
-│   └── railway.json
-├── frontend/
-│   ├── app/
-│   │   ├── page.tsx                  # Home page
-│   │   ├── movie/[title]/page.tsx    # Movie detail page
-│   │   ├── components/
-│   │   │   ├── SearchBar.tsx
-│   │   │   ├── FilterSidebar.tsx
-│   │   │   ├── RecommendationGrid.tsx
-│   │   │   ├── MovieCard.tsx
-│   │   │   ├── MovieCardSkeleton.tsx
-│   │   │   ├── TrailerModal.tsx
-│   │   │   └── Toast.tsx
-│   │   └── lib/api.ts
-│   └── next.config.ts
-├── artificats/
-│   ├── movie_list.pkl        # Processed movie list
-│   └── similarity.pkl        # Cosine similarity matrix (177 MB)
-└── data/
-    ├── tmdb_5000_movies.csv
-    └── tmdb_5000_credits.csv
-```
+| | Original | Now |
+|---|---|---|
+| Films from the same series that are found | 77.8% | 93.5% |
+| Picks with fewer than 50 votes | 30.5% | 0% |
+| Average rating of picks | 5.99 | 6.75 |
+| Different films recommended | 4,585 | 3,576 |
 
----
+The series figure is 86.6% when titles are ignored. These are stand-ins for quality, since the dataset has no user histories to test against. Recommending fewer distinct films is the cost of leaving out obscure ones. Reproduce the numbers with `python generate_data.py --eval`.
 
-## How to Run Locally
-
-### 1. Clone the repository
+## Run it
 
 ```bash
-git clone https://github.com/RohitManvar/movie-recommendation-system.git
-cd Movie-Recommender-System-main
-```
-
-### 2. Generate ML artifacts (first time only)
-
-Open and run `Movie Recommender.ipynb` in Jupyter. This creates:
-- `artificats/movie_list.pkl`
-- `artificats/similarity.pkl`
-
-### 3. Start the backend
-
-```bash
-cd backend
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
-```
-
-API will be available at `http://localhost:8000`
-
-### 4. Start the frontend
-
-```bash
-cd frontend
+git clone https://github.com/RohitManvar/PopcornS.git
+cd PopcornS/frontend
 npm install
+cp .env.example .env.local   # add your TMDB key
 npm run dev
 ```
 
-App will be available at `http://localhost:3000`
+`TMDB_KEY` is a free [TMDB API key](https://www.themoviedb.org/settings/api). Without it the site works, but has no posters, backdrops or trailers.
 
----
+To rebuild the recommendation data:
 
-## API Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/movies` | List movies with optional filters |
-| GET | `/api/filters` | Available genres, languages, year range |
-| GET | `/api/movie/{title}` | Single movie details |
-| GET | `/api/recommend/{title}` | Recommendations for a movie |
-| GET | `/api/trending` | Top movies by popularity or rating |
-| GET | `/api/trailer/{title}` | YouTube trailer URL via TMDB |
-| GET | `/api/poster/{title}` | Movie poster URL via OMDb |
-
----
-
-## Deployment
-
-| Service | Platform |
-|---|---|
-| Frontend | [Vercel](https://vercel.com) — set root directory to `frontend/` |
-| Backend | [Railway](https://railway.app) — set root directory to `backend/` |
-
-### Environment variables
-
-**Backend (Railway):**
-```
-MOVIE_LIST_GDRIVE_ID=<Google Drive file ID for movie_list.pkl>
-SIMILARITY_GDRIVE_ID=<Google Drive file ID for similarity.pkl>
-ALLOWED_ORIGINS=https://your-app.vercel.app
-BASE_DIR=/app
+```bash
+pip install pandas scikit-learn
+python generate_data.py
 ```
 
-**Frontend (Vercel):**
+## Deploy
+
+On Vercel, set the root directory to `frontend/` and add `TMDB_KEY` as an environment variable.
+
+## Layout
+
 ```
-NEXT_PUBLIC_API_URL=https://your-backend.up.railway.app
+generate_data.py    builds frontend/data from the CSVs
+data/               TMDB 5000 dataset
+frontend/           the site (Next.js, TypeScript, Tailwind)
+  app/lib/films.ts  search, filters and recommendations
+  app/lib/tmdb.ts   posters, backdrops and trailers
 ```
 
-> **Note:** `similarity.pkl` is 177 MB and cannot be pushed to GitHub. Upload it to Google Drive and set the env vars above so Railway downloads it on startup.
+`app.py`, `chk.py`, `backend/` and the notebook are earlier versions. The site doesn't use them.
 
----
-
-## Dataset
-
-[TMDB 5000 Movie Dataset](https://www.kaggle.com/datasets/tmdb/tmdb-movie-metadata) — 4800+ movies with genres, cast, crew, keywords, and ratings.
+This product uses the TMDB API but is not endorsed or certified by TMDB.
