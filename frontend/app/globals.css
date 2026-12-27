@@ -1,87 +1,176 @@
 @import "tailwindcss";
 
+@theme {
+  --color-ink: #16121a;
+  --color-ink-deep: #100d13;
+  --color-seat: #221c28;
+  --color-seat-high: #30283a;
+  --color-line: #3a3145;
+  --color-cream: #f8f1e3;
+  --color-dim: #b9aebf;
+  --color-butter: #ffc857;
+  --color-stripe: #d8392f;
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-heading), var(--font-body), sans-serif;
+}
+
 :root {
-  --bg-top: #0F1117;
-  --bg-mid: #12141D;
-  --bg-bot: #0B0D14;
-  --surface: rgba(23, 25, 35, 0.7);
-  --border: rgba(42, 46, 58, 0.4);
-  --accent: #E6A94A;
-  --text: #F5F3EE;
-  --text-muted: rgba(245, 243, 238, 0.4);
-  --transition: all 250ms cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: dark;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
 }
 
 html {
-  background-color: var(--bg-top);
+  background: var(--color-ink);
+  scroll-padding-top: 5rem;
 }
 
 body {
-  background:
-    radial-gradient(circle at 20% 15%, rgba(255, 183, 77, 0.08), transparent 25%),
-    radial-gradient(circle at 85% 30%, rgba(99, 102, 241, 0.06), transparent 30%),
-    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-bot) 100%);
-  background-attachment: fixed;
-  color: var(--text);
-  line-height: 1.6;
-  min-height: 100vh;
-  overflow-x: hidden;
+  color: var(--color-cream);
+  background: var(--color-ink);
+  min-height: 100dvh;
 }
 
-/* Global Vignette */
-body::before {
-  content: "";
-  position: fixed;
-  top: 0; left: 0; width: 100%; height: 100%;
-  pointer-events: none;
-  z-index: 1;
-  background: radial-gradient(circle, transparent 40%, rgba(0, 0, 0, 0.4) 100%);
+::selection {
+  background: var(--color-butter);
+  color: var(--color-ink);
 }
 
-/* Scrollbar - Minimal & Cinematic */
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(230, 169, 74, 0.15); border-radius: 10px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(230, 169, 74, 0.3); }
+@layer base {
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
 
-.gold-text {
-  background: linear-gradient(135deg, #E6A94A, #F5F3EE, #E6A94A);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shine 8s linear infinite;
+  :focus-visible {
+    outline: 2px solid var(--color-butter);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
 }
 
-@keyframes shine {
-  to { background-position: 200% center; }
+@layer components {
+  .shell {
+    width: 100%;
+    max-width: 82rem;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  /* A scrolling row that lines up with the page but runs to the shell's edges. */
+  .bleed-row {
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-inline: 1.125rem;
+    border-radius: 0.625rem;
+    font-weight: 600;
+    white-space: nowrap;
+    background: var(--color-seat);
+    transition: background-color 150ms, transform 150ms;
+  }
+  .btn:hover {
+    background: var(--color-seat-high);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-primary {
+    background: var(--color-butter);
+    color: var(--color-ink);
+  }
+  .btn-primary:hover {
+    background: #ffd989;
+  }
+
+  .field {
+    width: 100%;
+    min-height: 2.75rem;
+    padding-inline: 0.875rem;
+    border-radius: 0.625rem;
+    border: 1px solid var(--color-line);
+    background: var(--color-seat);
+    color: var(--color-cream);
+  }
+
+  .film-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 44%), 1fr));
+    gap: 1.75rem 1rem;
+  }
+  @media (min-width: 48rem) {
+    .film-grid {
+      grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+      gap: 2.25rem 1.25rem;
+    }
+  }
+
+  /* The popcorn bucket: a tapered, striped front that the picked posters stand in. */
+  .bucket-front {
+    background: repeating-linear-gradient(
+      90deg,
+      var(--color-stripe) 0 calc(100% / 11),
+      var(--color-cream) calc(100% / 11) calc(200% / 11)
+    );
+    clip-path: polygon(0 0, 100% 0, 93% 100%, 7% 100%);
+  }
+
+  .bucket-slot {
+    transform: rotate(var(--tilt)) translateY(var(--drop));
+    transition: transform 250ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  .bucket-slot:hover,
+  .bucket-slot:focus-within {
+    transform: rotate(0deg) translateY(-0.5rem);
+  }
+  .bucket-pop {
+    animation: pop 420ms cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+
+  .skeleton {
+    background: var(--color-seat);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
 }
 
-.cinematic-blur {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  background: rgba(23, 25, 35, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.03);
+@keyframes pop {
+  from {
+    transform: translateY(45%);
+    opacity: 0;
+  }
 }
 
-.cinematic-card-hover {
-  transition: var(--transition);
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
 }
 
-.cinematic-card-hover:hover {
-  transform: translateY(-6px) scale(1.02);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+dialog::backdrop {
+  background: rgb(16 13 19 / 0.82);
 }
 
-@keyframes toastIn {
-  from { transform: translateY(20px); opacity: 0; }
-  to   { transform: translateY(0);    opacity: 1; }
-}
-.toast-enter {
-  animation: toastIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.glow-primary {
-  box-shadow: 0 0 30px rgba(230, 169, 74, 0.15);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
 }

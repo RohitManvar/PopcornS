@@ -1,3 +1,4 @@
+import os
 from tenacity import retry, wait_fixed, stop_after_attempt
 import pickle as p
 import streamlit as st
@@ -192,7 +193,7 @@ div[data-testid="stSlider"] label { color: #ccc !important; font-size: 0.88rem !
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
 
-OMDB_KEY = "e80b3c2d"
+OMDB_KEY = os.getenv("OMDB_KEY", "")
 
 @retry(wait=wait_fixed(2), stop=stop_after_attempt(3))
 def fetch_poster(movie_title: str):
