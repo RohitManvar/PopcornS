@@ -3,7 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { ToastProvider } from "./components/Toast";
-import { migrateOldWatchlist } from "./lib/library";
+import { migrateOldWatchlist, repairPosters } from "./lib/library";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(
@@ -12,6 +12,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     migrateOldWatchlist();
+    repairPosters();
   }, []);
 
   return (

@@ -4,7 +4,7 @@ import { Shuffle } from "lucide-react";
 import FilmCard from "../components/FilmCard";
 import { browseFilms, facets, parseFilters, SORTS } from "../lib/films";
 import { languageLabel } from "../lib/format";
-import { toCards } from "../lib/tmdb";
+import { toCard } from "../lib/artwork";
 import Filters from "./Filters";
 
 const PAGE_SIZE = 24;
@@ -20,7 +20,7 @@ export default async function Browse({ searchParams }: PageProps<"/browse">) {
   const all = browseFilms(filters);
   const pages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
   const page = Math.min(pages, Math.max(1, Math.floor(Number(params.page)) || 1));
-  const films = await toCards(all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE));
+  const films = all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(toCard);
 
   const query = new URLSearchParams(
     Object.entries(filters).flatMap(([k, v]) => (v && v !== "popular" ? [[k, String(v)]] : []))

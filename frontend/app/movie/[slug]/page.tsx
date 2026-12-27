@@ -7,7 +7,7 @@ import FilmCard from "../../components/FilmCard";
 import Poster from "../../components/Poster";
 import { getFilm, getFilmByTitle, recommend } from "../../lib/films";
 import { backdropUrl, filmHref, languageLabel, posterUrl, runtimeLabel } from "../../lib/format";
-import { getArtwork, getTrailer, toCard } from "../../lib/tmdb";
+import { getArtwork, toCard } from "../../lib/artwork";
 import Actions from "./Actions";
 
 /** Slugs look like "27205-inception". Links from the first version were just the title. */
@@ -26,7 +26,7 @@ const findFilm = cache((slug: string) => {
 
 export async function generateMetadata({ params }: PageProps<"/movie/[slug]">): Promise<Metadata> {
   const film = findFilm((await params).slug);
-  const { backdrop, poster } = await getArtwork(film.id);
+  const { backdrop, poster } = getArtwork(film.id);
   const title = film.year ? `${film.title} (${film.year})` : film.title;
   const image = backdrop ? backdropUrl(backdrop) : poster ? posterUrl(poster, 500) : "/og.png";
   return {
@@ -40,15 +40,10 @@ export async function generateMetadata({ params }: PageProps<"/movie/[slug]">): 
 
 export default async function MoviePage({ params }: PageProps<"/movie/[slug]">) {
   const film = findFilm((await params).slug);
-  const [{ backdrop, poster }, trailer, matches] = await Promise.all([
-    getArtwork(film.id),
-    getTrailer(film.id),
-    Promise.all(
-      recommend([film.id], 12).map(async (m) => ({ card: await toCard(m.film), reason: m.reason }))
-    ),
-  ]);
-  const { id, title, year, rating, genres } = film;
-  const card = { id, title, year, rating, genres, poster };
+  const { backdrop, trailer } = getArtwork(film.id);
+  const matches = recommend([film.id], 12).map((m) => ({ card: toCard(m.film), reason: m.reason }));
+  const { title, year, rating, genres } = film;
+  const card = toCard(film);
 
   return (
     <>

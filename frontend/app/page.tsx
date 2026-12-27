@@ -2,15 +2,11 @@ import FilmCard from "./components/FilmCard";
 import ForYou from "./components/ForYou";
 import Link from "next/link";
 import { browseFilms, starterFilms } from "./lib/films";
-import { toCards } from "./lib/tmdb";
+import { toCard } from "./lib/artwork";
 
-export const revalidate = 86400;
-
-export default async function Home() {
-  const [starters, topRated] = await Promise.all([
-    toCards(starterFilms(18)),
-    toCards(browseFilms({ sort: "rating" }).slice(0, 12)),
-  ]);
+export default function Home() {
+  const starters = starterFilms(18).map(toCard);
+  const topRated = browseFilms({ sort: "rating" }).slice(0, 12).map(toCard);
 
   return (
     <>
